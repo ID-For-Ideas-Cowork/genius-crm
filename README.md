@@ -106,6 +106,7 @@ La carpeta `templates/` contiene ejemplos HTML renderizados de cada tipo. Abrirl
 | GET | `/api/templates/:id` | Obtener template por ID |
 | GET | `/api/landings` | Listar landings |
 | GET | `/api/landings/:id` | Obtener landing por ID |
+| GET | `/api/landings/summary` | Resumen de leads por landing |
 | POST | `/api/landings` | Crear landing desde template |
 | GET | `/api/landings/:id/preview` | Previsualizar landing como HTML |
 | GET | `/api/landings/:id/leads` | Listar leads de la landing |
@@ -119,7 +120,6 @@ Los siguientes endpoints están pendientes de implementación:
 | DELETE | `/api/landings/:id` | Eliminar una landing |
 | GET | `/api/landings?client={nombre}` | Filtrar landings por cliente |
 | PATCH | `/api/landings/:id/status` | Cambiar el estado de una landing |
-| GET | `/api/landings/summary` | Resumen de leads por landing |
 
 ## Datos de prueba
 
