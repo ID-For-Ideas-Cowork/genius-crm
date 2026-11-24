@@ -106,7 +106,6 @@ La carpeta `templates/` contiene ejemplos HTML renderizados de cada tipo. Abrirl
 | GET | `/api/templates/:id` | Obtener template por ID |
 | GET | `/api/landings` | Listar landings |
 | GET | `/api/landings/:id` | Obtener landing por ID |
-| GET | `/api/landings/summary` | Resumen de leads por landing |
 | POST | `/api/landings` | Crear landing desde template |
 | GET | `/api/landings/:id/preview` | Previsualizar landing como HTML |
 | GET | `/api/landings/:id/leads` | Listar leads de la landing |
