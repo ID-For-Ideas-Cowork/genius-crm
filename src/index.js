@@ -6,6 +6,16 @@ const landingRoutes = require('./routes/landings')
 const errorHandler = require('./middleware/errorHandler')
 
 const app = express()
+
+// Permite que las landings estáticas consuman la API desde otro origen (file:// o localhost).
+app.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*')
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS')
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept')
+  if (req.method === 'OPTIONS') return res.sendStatus(204)
+  next()
+})
+
 app.use(express.json())
 
 const swaggerSpec = swaggerJsdoc({
