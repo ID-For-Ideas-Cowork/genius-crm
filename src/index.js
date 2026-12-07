@@ -3,7 +3,9 @@ const swaggerJsdoc = require('swagger-jsdoc')
 const swaggerUi = require('swagger-ui-express')
 const templateRoutes = require('./routes/templates')
 const landingRoutes = require('./routes/landings')
+const leadRoutes = require('./routes/leads')
 const errorHandler = require('./middleware/errorHandler')
+
 
 const app = express()
 
@@ -17,6 +19,9 @@ app.use((req, res, next) => {
 })
 
 app.use(express.json())
+app.use('/api/templates', templateRoutes)
+app.use('/api/landings', landingRoutes)
+app.use('/api/leads', leadRoutes)
 
 const swaggerSpec = swaggerJsdoc({
   definition: {

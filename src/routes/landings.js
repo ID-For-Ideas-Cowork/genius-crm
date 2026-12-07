@@ -8,6 +8,13 @@ const landingService = require('../services/landingService')
  *   get:
  *     summary: Listar todas las landing pages
  *     tags: [Landings]
+ *     parameters:
+ *       - in: query
+ *         name: client
+ *         required: false
+ *         schema:
+ *           type: string
+ *         description: Filtrar landings por nombre de cliente (ej. SuenoSimple)
  *     responses:
  *       200:
  *         description: Lista de landings
@@ -20,7 +27,7 @@ const landingService = require('../services/landingService')
  */
 router.get('/', (req, res, next) => {
   try {
-    res.json(landingService.getAllLandings())
+    res.json(landingService.getAllLandings(req.query.client))
   } catch (err) {
     next(err)
   }
@@ -155,6 +162,12 @@ router.get('/:id/preview', (req, res, next) => {
  *         required: true
  *         schema:
  *           type: integer
+ *       - in: query
+ *         name: client
+ *         required: false
+ *         schema:
+ *           type: string
+ *         description: Filtrar leads verificando que la landing pertenezca al cliente
  *     responses:
  *       200:
  *         description: Lista de leads
@@ -173,7 +186,7 @@ router.get('/:id/preview', (req, res, next) => {
  */
 router.get('/:id/leads', (req, res, next) => {
   try {
-    res.json(landingService.getLeadsByLanding(req.params.id))
+    res.json(landingService.getLeadsByLanding(req.params.id, req.query.client))
   } catch (err) {
     next(err)
   }
