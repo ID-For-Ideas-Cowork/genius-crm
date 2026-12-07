@@ -119,7 +119,6 @@ Los siguientes endpoints están pendientes de implementación:
 | DELETE | `/api/landings/:id` | Eliminar una landing |
 | GET | `/api/landings?client={nombre}` | Filtrar landings por cliente |
 | PATCH | `/api/landings/:id/status` | Cambiar el estado de una landing |
-| GET | `/api/landings/summary` | Resumen de leads por landing |
 
 ## Datos de prueba
 
