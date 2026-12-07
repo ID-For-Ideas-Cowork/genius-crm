@@ -1,5 +1,5 @@
 const db = {
-  nextLandingId: 5,
+  nextLandingId: 7,
   nextLeadId: 4,
   landings: [
     {
@@ -63,6 +63,38 @@ const db = {
         heroImageUrl: 'https://via.placeholder.com/1200x400'
       },
       createdAt: '2026-04-12T11:00:00.000Z'
+    },
+    {
+      id: 5,
+      templateId: 1,
+      name: 'Día de la Madre - Promo Especial',
+      client: 'SuenoSimple',
+      status: 'active',
+      fields: {
+        title: 'Día de la Madre — Promo Especial',
+        subtitle: 'Campaña estacional en colchones y sommiers',
+        ctaText: 'Ver promoción',
+        ctaUrl: 'http://127.0.0.1:5500/suenosimple/dia-de-la-madre.html',
+        eventDate: '2026-11-20',
+        heroImageUrl: 'https://via.placeholder.com/1200x400'
+      },
+      createdAt: '2026-11-20T10:00:00.000Z'
+    },
+    {
+      id: 6,
+      templateId: 1,
+      name: 'Mundial 2026 - Match Sale',
+      client: 'SuenoSimple',
+      status: 'active',
+      fields: {
+        title: 'Mundial 2026 — Match Sale',
+        subtitle: 'Campaña estacional y captación',
+        ctaText: 'Participar ahora',
+        ctaUrl: 'http://127.0.0.1:5500/suenosimple/mundial-2026/index.html',
+        eventDate: '2026-11-22',
+        heroImageUrl: 'https://via.placeholder.com/1200x400'
+      },
+      createdAt: '2026-11-22T10:00:00.000Z'
     }
   ],
   leads: [
