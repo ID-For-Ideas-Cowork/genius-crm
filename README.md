@@ -121,7 +121,6 @@ Los siguientes endpoints están pendientes de implementación:
 | PATCH | `/api/landings/:id` | Editar campos de una landing existente |
 | DELETE | `/api/landings/:id` | Eliminar una landing |
 | PATCH | `/api/landings/:id/status` | Cambiar el estado de una landing |
-| GET | `/api/landings/summary` | Resumen de leads por landing |
 
 ## Datos de prueba
 
