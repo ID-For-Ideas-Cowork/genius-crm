@@ -28,6 +28,43 @@ router.get('/', (req, res, next) => {
 
 /**
  * @swagger
+ * /api/landings/summary:
+ *   get:
+ *     summary: Resumen de leads por landing
+ *     tags: [Landings]
+ *     responses:
+ *       200:
+ *         description: Resumen de leads por cada landing
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   landingId:
+ *                     type: integer
+ *                     example: 1
+ *                   name:
+ *                     type: string
+ *                     example: Hot Sale 2026 - SuenoSimple
+ *                   client:
+ *                     type: string
+ *                     example: SuenoSimple
+ *                   leadCount:
+ *                     type: integer
+ *                     example: 3
+ */
+router.get('/summary', (req, res, next) => {
+  try {
+    res.json(landingService.getLeadsSummary())
+  } catch (err) {
+    next(err)
+  }
+})
+
+/**
+ * @swagger
  * /api/landings/{id}:
  *   get:
  *     summary: Obtener una landing por ID

@@ -4,7 +4,16 @@ const templateService = require('./templateService')
 function getAllLandings() {
   return db.landings.map(landing => ({
     ...landing,
-    leadCount: 0
+    leadCount: db.leads.filter(lead => lead.landingId === landing.id).length
+  }))
+}
+
+function getLeadsSummary() {
+  return db.landings.map(landing => ({
+    landingId: landing.id,
+    name: landing.name,
+    client: landing.client,
+    leadCount: db.leads.filter(lead => lead.landingId === landing.id).length
   }))
 }
 
@@ -73,4 +82,4 @@ function createLead(landingId, data) {
   return lead
 }
 
-module.exports = { getAllLandings, getLandingById, createLanding, getLandingPreview, getLeadsByLanding, createLead }
+module.exports = { getAllLandings, getLeadsSummary, getLandingById, createLanding, getLandingPreview, getLeadsByLanding, createLead }
