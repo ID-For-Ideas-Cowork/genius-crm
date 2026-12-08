@@ -1,0 +1,11 @@
+meta {
+  name: Listar leads de la landing
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/landings/{{landingId}}/leads
+  body: none
+  auth: none
+}

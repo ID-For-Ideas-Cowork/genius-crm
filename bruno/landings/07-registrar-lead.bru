@@ -1,0 +1,20 @@
+meta {
+  name: Registrar lead en la landing
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/landings/{{landingId}}/leads
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "Maria Gomez",
+    "email": "maria@gmail.com",
+    "phone": "1134567890",
+    "message": "Quiero info del colchon matrimonial"
+  }
+}
