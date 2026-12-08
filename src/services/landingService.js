@@ -1,8 +1,17 @@
 const db = require('../data/db')
 const templateService = require('./templateService')
 
-function getAllLandings() {
-  return db.landings.map(landing => ({
+function getAllLandings(client) {
+  let landings = db.landings
+
+  if (client && client.trim() !== '') {
+    const normalizedClient = client.trim().toLowerCase()
+    landings = landings.filter(
+      l => l.client && l.client.toLowerCase() === normalizedClient
+    )
+  }
+
+  return landings.map(landing => ({
     ...landing,
     leadCount: db.leads.filter(lead => lead.landingId === landing.id).length
   }))
@@ -60,9 +69,32 @@ function getLandingPreview(id) {
   return html
 }
 
-function getLeadsByLanding(landingId) {
-  getLandingById(landingId)
+function getLeadsByLanding(landingId, client) {
+  const landing = getLandingById(landingId)
+
+  if (client && client.trim() !== '') {
+    const normalizedClient = client.trim().toLowerCase()
+    if (!landing.client || landing.client.toLowerCase() !== normalizedClient) {
+      return []
+    }
+  }
+
   return db.leads.filter(l => l.landingId === Number(landingId))
+}
+
+function getLeadsByClient(client) {
+  if (!client || client.trim() === '') {
+    return db.leads
+  }
+
+  const normalizedClient = client.trim().toLowerCase()
+  const clientLandingIds = new Set(
+    db.landings
+      .filter(l => l.client && l.client.toLowerCase() === normalizedClient)
+      .map(l => l.id)
+  )
+
+  return db.leads.filter(lead => clientLandingIds.has(lead.landingId))
 }
 
 function createLead(landingId, data) {
@@ -82,4 +114,12 @@ function createLead(landingId, data) {
   return lead
 }
 
-module.exports = { getAllLandings, getLeadsSummary, getLandingById, createLanding, getLandingPreview, getLeadsByLanding, createLead }
+module.exports = {
+  getAllLandings,
+  getLandingById,
+  createLanding,
+  getLandingPreview,
+  getLeadsByLanding,
+  getLeadsByClient,
+  createLead
+}
