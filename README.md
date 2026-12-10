@@ -51,6 +51,8 @@ npm run dev
 
 La API inicia en `http://localhost:3000`.
 
+> Para levantar los cuatro servicios del ecosistema juntos, usá el script unificado `genius-dashboard/scripts/start-all.ps1`.
+
 ## Cómo probar la API sin frontend
 
 Este proyecto expone Swagger UI en `http://localhost:3000/api-docs` (con la aplicación corriendo). Permite ejecutar cualquier endpoint desde el navegador sin instalar herramientas adicionales.
