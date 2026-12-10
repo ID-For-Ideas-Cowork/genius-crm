@@ -1,0 +1,25 @@
+meta {
+  name: Leads - SuenoSimple
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{host}}/api/leads?client=SuenoSimple
+  body: none
+  auth: none
+}
+
+params:query {
+  client: SuenoSimple
+}
+
+tests {
+  // La landing 4 es la única de TechStore en los datos de prueba.
+  test("200 y ningún lead de la landing de TechStore", function() {
+    expect(res.getStatus()).to.equal(200);
+    const body = res.getBody();
+    expect(body.length).to.be.greaterThan(0);
+    expect(body.some(l => l.landingId === 4)).to.be.false;
+  });
+}
