@@ -126,7 +126,7 @@ Los siguientes endpoints están pendientes de implementación:
 
 ## Datos de prueba
 
-El sistema carga datos en memoria al iniciar. No requiere base de datos ni migraciones.
+Al iniciar por primera vez, el sistema inicializa el archivo `src/data/storage.json` con datos de ejemplo y persiste allí todos los cambios posteriores. No requiere motor de base de datos externo ni migraciones.
 
 Landings precargadas:
 
@@ -141,11 +141,11 @@ La landing ID 3 tiene 3 leads precargados para facilitar las pruebas.
 
 ## Estructura del proyecto
 
-```
 src/
 ├── index.js            Punto de entrada, configuracion de Express y Swagger
 ├── data/
-│   ├── db.js           Datos en memoria (landings, leads)
+│   ├── db.js           Carga y persistencia en JSON (landings, leads)
+│   ├── storage.json    Almacenamiento persistente local (generado automaticamente)
 │   └── templates.js    Definicion de templates con HTML
 ├── services/
 │   ├── templateService.js
@@ -154,13 +154,22 @@ src/
 │   ├── templates.js
 │   ├── landings.js
 │   └── leads.js
+├── utils/
+│   └── discountCode.js Generador criptografico de codigos unicos
 └── middleware/
     └── errorHandler.js
 templates/              Ejemplos HTML renderizados de cada template
-```
 
 ## Cómo trabajar en este repositorio
 
 **Con cuenta de GitHub:** hacer un fork del repositorio y clonar tu fork para trabajar en tu propia copia. No realizar commits directamente sobre la rama principal del repositorio original.
 
 **Sin cuenta de GitHub:** descargar el proyecto como ZIP desde el botón "Code → Download ZIP" del repositorio y extraerlo localmente.
+
+## Códigos de descuento en leads
+
+Al registrar un lead mediante `POST /api/landings/:id/leads`, la API genera automáticamente un código de descuento único asociado al lead y lo devuelve en el campo `discountCode` de la respuesta.
+
+- **Formato y seguridad:** Código aleatorio de 8 caracteres alfanuméricos generados con `crypto.randomInt`, excluyendo caracteres visualmente ambiguos (`0`, `O`, `1`, `I`).
+- **Unicidad y control anti-abuso:** Antes de asignar el código se verifica contra todos los leads registrados que no exista previamente. Además, se valida el formato del correo electrónico y se restringe a un único registro/código por correo electrónico y landing (`409 Conflict` ante duplicados).
+- **Almacenamiento y persistencia ante reinicios:** `Landing CRM` persiste tanto los leads como sus códigos de descuento asociados en disco dentro de `src/data/storage.json` mediante `db.save()`. Gracias a esto, **los registros y códigos sobreviven a los reinicios del servicio** (si se elimina `storage.json`, al reiniciar vuelve a generarse con los datos semilla de `src/data/db.js`).

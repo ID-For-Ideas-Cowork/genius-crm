@@ -1,5 +1,7 @@
 const db = require('../data/db')
 const templateService = require('./templateService')
+const { generateUniqueDiscountCode } = require('../utils/discountCode')
+
 
 function getAllLandings(client) {
   let landings = db.landings
@@ -100,17 +102,46 @@ function getLeadsByClient(client) {
 function createLead(landingId, data) {
   getLandingById(landingId)
 
+  const normalizedEmail = String(data.email || '').trim().toLowerCase()
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+  if (!emailRegex.test(normalizedEmail)) {
+    const err = new Error('Formato de correo electrónico inválido')
+    err.statusCode = 400
+    throw err
+  }
+
+  const existingLeadForEmail = db.leads.find(
+    l => l.landingId === Number(landingId) && l.email.toLowerCase() === normalizedEmail
+  )
+
+  if (existingLeadForEmail) {
+    const err = new Error('Ya se generó un código de descuento para este correo electrónico')
+    err.statusCode = 409
+    throw err
+  }
+
+  const existingCodes = new Set(
+    db.leads
+      .map(l => l.discountCode)
+      .filter(Boolean)
+  )
+
+  const discountCode = generateUniqueDiscountCode(existingCodes)
+
   const lead = {
     id: db.nextLeadId++,
     landingId: Number(landingId),
-    name: data.name,
-    email: data.email,
+    name: String(data.name || '').trim(),
+    email: normalizedEmail,
     phone: data.phone || null,
     message: data.message || null,
+    discountCode,
     createdAt: new Date().toISOString()
   }
 
   db.leads.push(lead)
+  db.save()
   return lead
 }
 

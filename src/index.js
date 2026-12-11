@@ -75,6 +75,7 @@ const swaggerSpec = swaggerJsdoc({
             email: { type: 'string', format: 'email', example: 'maria@gmail.com' },
             phone: { type: 'string', example: '1134567890' },
             message: { type: 'string', nullable: true },
+            discountCode: { type: 'string', example: 'K7M9P2X4' },
             createdAt: { type: 'string', format: 'date-time' }
           }
         },

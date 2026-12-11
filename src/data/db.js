@@ -1,4 +1,9 @@
-const db = {
+const fs = require('fs')
+const path = require('path')
+
+const STORAGE_PATH = path.join(__dirname, 'storage.json')
+
+const initialData = {
   nextLandingId: 7,
   nextLeadId: 4,
   landings: [
@@ -126,6 +131,30 @@ const db = {
       createdAt: '2026-04-12T08:30:00.000Z'
     }
   ]
+}
+
+function loadDb() {
+  try {
+    if (fs.existsSync(STORAGE_PATH)) {
+      const raw = fs.readFileSync(STORAGE_PATH, 'utf-8').trim()
+      if (raw) {
+        return JSON.parse(raw)
+      }
+    }
+  } catch (err) {
+    console.warn('storage.json inválido o vacío, regenerando desde initialData...')
+  }
+
+  const seeded = JSON.parse(JSON.stringify(initialData))
+  fs.writeFileSync(STORAGE_PATH, JSON.stringify(seeded, null, 2), 'utf-8')
+  return seeded
+}
+
+const db = loadDb()
+
+db.save = function () {
+  const { save, ...serializable } = db
+  fs.writeFileSync(STORAGE_PATH, JSON.stringify(serializable, null, 2), 'utf-8')
 }
 
 module.exports = db
