@@ -20,12 +20,13 @@ SueñoSimple necesita landings distintas según el momento del año: una para el
 |----------|-----------------------------------------------|
 | `GET /api/templates` | El account manager revisa qué tipos de landing existen antes de crear una nueva campaña. |
 | `GET /api/templates/:id` | El equipo consulta qué campos son necesarios para armar la landing de un tipo específico. |
-| `GET /api/landings` | Vista general de todas las landings activas y en borrador de todos los clientes. |
+| `GET /api/landings` | Vista general de todas las landings activas y en borrador. Soporta `?client={nombre}` para filtrar por cliente. |
 | `GET /api/landings/:id` | Consulta el estado y los campos de una landing específica antes de aprobarla. |
 | `POST /api/landings` | El equipo crea una nueva landing para SueñoSimple en base a un template existente. |
 | `GET /api/landings/:id/preview` | Previsualiza la landing renderizada como HTML antes de publicarla. Permite revisar que el contenido se ve correctamente sin necesitar un frontend separado. |
-| `GET /api/landings/:id/leads` | El equipo de ventas consulta los leads captados por una landing para hacer seguimiento. |
+| `GET /api/landings/:id/leads` | El equipo de ventas consulta los leads captados por una landing para hacer seguimiento. Soporta `?client={nombre}`. |
 | `POST /api/landings/:id/leads` | Simula el envío del formulario de contacto de la landing (usado por QA para verificar la captación). |
+| `GET /api/leads` | El equipo de ventas consulta todos los leads captados, con soporte de `?client={nombre}` para filtrar por cliente. |
 
 ## Requisitos
 
@@ -50,6 +51,8 @@ npm run dev
 
 La API inicia en `http://localhost:3000`.
 
+> Para levantar los cuatro servicios del ecosistema juntos, usá el script unificado `genius-dashboard/scripts/start-all.ps1`.
+
 ## Cómo probar la API sin frontend
 
 Este proyecto expone Swagger UI en `http://localhost:3000/api-docs` (con la aplicación corriendo). Permite ejecutar cualquier endpoint desde el navegador sin instalar herramientas adicionales.
@@ -60,8 +63,9 @@ Este proyecto expone Swagger UI en `http://localhost:3000/api-docs` (con la apli
 2. Hacer clic sobre el endpoint a probar para expandirlo.
 3. Hacer clic en **Try it out** (esquina superior derecha del bloque).
 4. Completar los campos:
-   - **Path param** (como `{id}`): escribir el valor en el campo correspondiente.
-   - **Body** (POST): el campo de texto muestra un ejemplo del JSON esperado. Editarlo con los valores reales.
+  - **Path param** (como `{id}`): escribir el valor en el campo correspondiente.
+  - **Query param** (como `client`): escribir el nombre del cliente (ej. `SuenoSimple`). Si se omite, devuelve todos los resultados; si no existe, devuelve `[]` con estado `200`.
+  - **Body** (POST): el campo de texto muestra un ejemplo del JSON esperado. Editarlo con los valores reales.
 5. Hacer clic en **Execute**. La respuesta aparece debajo con el código HTTP y el JSON retornado.
 
 ### Ejemplo: crear una landing para SueñoSimple
@@ -104,12 +108,13 @@ La carpeta `templates/` contiene ejemplos HTML renderizados de cada tipo. Abrirl
 |--------|------|-------------|
 | GET | `/api/templates` | Listar templates |
 | GET | `/api/templates/:id` | Obtener template por ID |
-| GET | `/api/landings` | Listar landings |
+| GET | `/api/landings` | Listar landings (soporta `?client={nombre}`) |
 | GET | `/api/landings/:id` | Obtener landing por ID |
 | POST | `/api/landings` | Crear landing desde template |
 | GET | `/api/landings/:id/preview` | Previsualizar landing como HTML |
-| GET | `/api/landings/:id/leads` | Listar leads de la landing |
+| GET | `/api/landings/:id/leads` | Listar leads de la landing (soporta `?client={nombre}`) |
 | POST | `/api/landings/:id/leads` | Registrar un lead |
+| GET | `/api/leads` | Listar leads (soporta `?client={nombre}`) |
 
 Los siguientes endpoints están pendientes de implementación:
 
@@ -117,13 +122,11 @@ Los siguientes endpoints están pendientes de implementación:
 |--------|------|-------------|
 | PATCH | `/api/landings/:id` | Editar campos de una landing existente |
 | DELETE | `/api/landings/:id` | Eliminar una landing |
-| GET | `/api/landings?client={nombre}` | Filtrar landings por cliente |
 | PATCH | `/api/landings/:id/status` | Cambiar el estado de una landing |
-| GET | `/api/landings/summary` | Resumen de leads por landing |
 
 ## Datos de prueba
 
-El sistema carga datos en memoria al iniciar. No requiere base de datos ni migraciones.
+Al iniciar por primera vez, el sistema inicializa el archivo `src/data/storage.json` con datos de ejemplo y persiste allí todos los cambios posteriores. No requiere motor de base de datos externo ni migraciones.
 
 Landings precargadas:
 
@@ -138,25 +141,35 @@ La landing ID 3 tiene 3 leads precargados para facilitar las pruebas.
 
 ## Estructura del proyecto
 
-```
 src/
 ├── index.js            Punto de entrada, configuracion de Express y Swagger
 ├── data/
-│   ├── db.js           Datos en memoria (landings, leads)
+│   ├── db.js           Carga y persistencia en JSON (landings, leads)
+│   ├── storage.json    Almacenamiento persistente local (generado automaticamente)
 │   └── templates.js    Definicion de templates con HTML
 ├── services/
 │   ├── templateService.js
 │   └── landingService.js
 ├── routes/
 │   ├── templates.js
-│   └── landings.js
+│   ├── landings.js
+│   └── leads.js
+├── utils/
+│   └── discountCode.js Generador criptografico de codigos unicos
 └── middleware/
     └── errorHandler.js
 templates/              Ejemplos HTML renderizados de cada template
-```
 
 ## Cómo trabajar en este repositorio
 
 **Con cuenta de GitHub:** hacer un fork del repositorio y clonar tu fork para trabajar en tu propia copia. No realizar commits directamente sobre la rama principal del repositorio original.
 
 **Sin cuenta de GitHub:** descargar el proyecto como ZIP desde el botón "Code → Download ZIP" del repositorio y extraerlo localmente.
+
+## Códigos de descuento en leads
+
+Al registrar un lead mediante `POST /api/landings/:id/leads`, la API genera automáticamente un código de descuento único asociado al lead y lo devuelve en el campo `discountCode` de la respuesta.
+
+- **Formato y seguridad:** Código aleatorio de 8 caracteres alfanuméricos generados con `crypto.randomInt`, excluyendo caracteres visualmente ambiguos (`0`, `O`, `1`, `I`).
+- **Unicidad y control anti-abuso:** Antes de asignar el código se verifica contra todos los leads registrados que no exista previamente. Además, se valida el formato del correo electrónico y se restringe a un único registro/código por correo electrónico y landing (`409 Conflict` ante duplicados).
+- **Almacenamiento y persistencia ante reinicios:** `Landing CRM` persiste tanto los leads como sus códigos de descuento asociados en disco dentro de `src/data/storage.json` mediante `db.save()`. Gracias a esto, **los registros y códigos sobreviven a los reinicios del servicio** (si se elimina `storage.json`, al reiniciar vuelve a generarse con los datos semilla de `src/data/db.js`).

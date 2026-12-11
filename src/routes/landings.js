@@ -8,6 +8,13 @@ const landingService = require('../services/landingService')
  *   get:
  *     summary: Listar todas las landing pages
  *     tags: [Landings]
+ *     parameters:
+ *       - in: query
+ *         name: client
+ *         required: false
+ *         schema:
+ *           type: string
+ *         description: Filtrar landings por nombre de cliente (ej. SuenoSimple)
  *     responses:
  *       200:
  *         description: Lista de landings
@@ -20,7 +27,44 @@ const landingService = require('../services/landingService')
  */
 router.get('/', (req, res, next) => {
   try {
-    res.json(landingService.getAllLandings())
+    res.json(landingService.getAllLandings(req.query.client))
+  } catch (err) {
+    next(err)
+  }
+})
+
+/**
+ * @swagger
+ * /api/landings/summary:
+ *   get:
+ *     summary: Resumen de leads por landing
+ *     tags: [Landings]
+ *     responses:
+ *       200:
+ *         description: Resumen de leads por cada landing
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   landingId:
+ *                     type: integer
+ *                     example: 1
+ *                   name:
+ *                     type: string
+ *                     example: Hot Sale 2026 - SuenoSimple
+ *                   client:
+ *                     type: string
+ *                     example: SuenoSimple
+ *                   leadCount:
+ *                     type: integer
+ *                     example: 3
+ */
+router.get('/summary', (req, res, next) => {
+  try {
+    res.json(landingService.getLeadsSummary())
   } catch (err) {
     next(err)
   }
@@ -155,6 +199,12 @@ router.get('/:id/preview', (req, res, next) => {
  *         required: true
  *         schema:
  *           type: integer
+ *       - in: query
+ *         name: client
+ *         required: false
+ *         schema:
+ *           type: string
+ *         description: Filtrar leads verificando que la landing pertenezca al cliente
  *     responses:
  *       200:
  *         description: Lista de leads
@@ -173,7 +223,7 @@ router.get('/:id/preview', (req, res, next) => {
  */
 router.get('/:id/leads', (req, res, next) => {
   try {
-    res.json(landingService.getLeadsByLanding(req.params.id))
+    res.json(landingService.getLeadsByLanding(req.params.id, req.query.client))
   } catch (err) {
     next(err)
   }
@@ -183,8 +233,8 @@ router.get('/:id/leads', (req, res, next) => {
  * @swagger
  * /api/landings/{id}/leads:
  *   post:
- *     summary: Registrar un lead en la landing
- *     description: Se usa para simular el envío del formulario de contacto de la landing.
+ *     summary: Registrar un lead en la landing y generar código de descuento único
+ *     description: Registra el lead, valida que el correo no esté duplicado para esa landing y devuelve un código de descuento aleatorio de 8 caracteres asociado al lead.
  *     tags: [Landings]
  *     parameters:
  *       - in: path
@@ -205,13 +255,25 @@ router.get('/:id/leads', (req, res, next) => {
  *             message: null
  *     responses:
  *       201:
- *         description: Lead registrado
+ *         description: Lead registrado con código de descuento único generado
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Lead'
+ *       400:
+ *         description: Datos inválidos o formato de correo electrónico incorrecto
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  *       404:
  *         description: Landing no encontrada
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       409:
+ *         description: Ya existe un código de descuento generado para este correo en esta landing
  *         content:
  *           application/json:
  *             schema:

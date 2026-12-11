@@ -1,0 +1,24 @@
+meta {
+  name: Landings - Minúsculas
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{host}}/api/landings?client=suenosimple
+  body: none
+  auth: none
+}
+
+params:query {
+  client: suenosimple
+}
+
+tests {
+  test("200 y solo landings de SuenoSimple", function() {
+    expect(res.getStatus()).to.equal(200);
+    const body = res.getBody();
+    expect(body.length).to.be.greaterThan(0);
+    expect(body.every(l => l.client.toLowerCase() === "suenosimple")).to.be.true;
+  });
+}

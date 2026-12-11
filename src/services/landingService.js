@@ -1,10 +1,30 @@
 const db = require('../data/db')
 const templateService = require('./templateService')
+const { generateUniqueDiscountCode } = require('../utils/discountCode')
 
-function getAllLandings() {
-  return db.landings.map(landing => ({
+
+function getAllLandings(client) {
+  let landings = db.landings
+
+  if (client && client.trim() !== '') {
+    const normalizedClient = client.trim().toLowerCase()
+    landings = landings.filter(
+      l => l.client && l.client.toLowerCase() === normalizedClient
+    )
+  }
+
+  return landings.map(landing => ({
     ...landing,
-    leadCount: 0
+    leadCount: db.leads.filter(lead => lead.landingId === landing.id).length
+  }))
+}
+
+function getLeadsSummary() {
+  return db.landings.map(landing => ({
+    landingId: landing.id,
+    name: landing.name,
+    client: landing.client,
+    leadCount: db.leads.filter(lead => lead.landingId === landing.id).length
   }))
 }
 
@@ -51,26 +71,86 @@ function getLandingPreview(id) {
   return html
 }
 
-function getLeadsByLanding(landingId) {
-  getLandingById(landingId)
+function getLeadsByLanding(landingId, client) {
+  const landing = getLandingById(landingId)
+
+  if (client && client.trim() !== '') {
+    const normalizedClient = client.trim().toLowerCase()
+    if (!landing.client || landing.client.toLowerCase() !== normalizedClient) {
+      return []
+    }
+  }
+
   return db.leads.filter(l => l.landingId === Number(landingId))
+}
+
+function getLeadsByClient(client) {
+  if (!client || client.trim() === '') {
+    return db.leads
+  }
+
+  const normalizedClient = client.trim().toLowerCase()
+  const clientLandingIds = new Set(
+    db.landings
+      .filter(l => l.client && l.client.toLowerCase() === normalizedClient)
+      .map(l => l.id)
+  )
+
+  return db.leads.filter(lead => clientLandingIds.has(lead.landingId))
 }
 
 function createLead(landingId, data) {
   getLandingById(landingId)
 
+  const normalizedEmail = String(data.email || '').trim().toLowerCase()
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+  if (!emailRegex.test(normalizedEmail)) {
+    const err = new Error('Formato de correo electrónico inválido')
+    err.statusCode = 400
+    throw err
+  }
+
+  const existingLeadForEmail = db.leads.find(
+    l => l.landingId === Number(landingId) && l.email.toLowerCase() === normalizedEmail
+  )
+
+  if (existingLeadForEmail) {
+    const err = new Error('Ya se generó un código de descuento para este correo electrónico')
+    err.statusCode = 409
+    throw err
+  }
+
+  const existingCodes = new Set(
+    db.leads
+      .map(l => l.discountCode)
+      .filter(Boolean)
+  )
+
+  const discountCode = generateUniqueDiscountCode(existingCodes)
+
   const lead = {
     id: db.nextLeadId++,
     landingId: Number(landingId),
-    name: data.name,
-    email: data.email,
+    name: String(data.name || '').trim(),
+    email: normalizedEmail,
     phone: data.phone || null,
     message: data.message || null,
+    discountCode,
     createdAt: new Date().toISOString()
   }
 
   db.leads.push(lead)
+  db.save()
   return lead
 }
 
-module.exports = { getAllLandings, getLandingById, createLanding, getLandingPreview, getLeadsByLanding, createLead }
+module.exports = {
+  getAllLandings,
+  getLandingById,
+  createLanding,
+  getLandingPreview,
+  getLeadsByLanding,
+  getLeadsByClient,
+  createLead
+}

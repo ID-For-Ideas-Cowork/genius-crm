@@ -3,10 +3,25 @@ const swaggerJsdoc = require('swagger-jsdoc')
 const swaggerUi = require('swagger-ui-express')
 const templateRoutes = require('./routes/templates')
 const landingRoutes = require('./routes/landings')
+const leadRoutes = require('./routes/leads')
 const errorHandler = require('./middleware/errorHandler')
 
+
 const app = express()
+
+// Permite que las landings estáticas consuman la API desde otro origen (file:// o localhost).
+app.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*')
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS')
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept')
+  if (req.method === 'OPTIONS') return res.sendStatus(204)
+  next()
+})
+
 app.use(express.json())
+app.use('/api/templates', templateRoutes)
+app.use('/api/landings', landingRoutes)
+app.use('/api/leads', leadRoutes)
 
 const swaggerSpec = swaggerJsdoc({
   definition: {
@@ -60,6 +75,7 @@ const swaggerSpec = swaggerJsdoc({
             email: { type: 'string', format: 'email', example: 'maria@gmail.com' },
             phone: { type: 'string', example: '1134567890' },
             message: { type: 'string', nullable: true },
+            discountCode: { type: 'string', example: 'K7M9P2X4' },
             createdAt: { type: 'string', format: 'date-time' }
           }
         },
