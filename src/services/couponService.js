@@ -38,7 +38,38 @@ function usedCupon(data) {
   return coupon;
 }
 
+function findClientOrLanding(clientEmail, landingId) {
+  let coupons = db.coupons
+
+  if (clientEmail && landingId) {
+    const normalizedClientEmail = clientEmail.trim().toLowerCase()
+
+    coupons = coupons.filter(
+      coupon =>
+        coupon.clientEmail &&
+        coupon.clientEmail.toLowerCase() === normalizedClientEmail &&
+        coupon.landingId === parseInt(landingId)
+    )
+  }
+
+  return coupons
+}
+
+function getSummary() {
+  const issued = db.coupons.length
+  const redeemed = db.coupons.filter(coupon => coupon.used === true).length
+  const redemptionRate = issued === 0 ? 0 : Number(((redeemed / issued) * 100).toFixed(2))
+
+  return {
+    issued,
+    redeemed,
+    redemptionRate
+  }
+}
+
 module.exports = {
   getByCode,
-  usedCupon
+  usedCupon,
+  findClientOrLanding,
+  getSummary
 }

@@ -138,6 +138,7 @@ const initialData = {
         discount: 20,
         used: false,
         landingId: 1,
+        clientEmail: null,
         redemptionDate: "2026-04-15T14:30:00.000Z"
     },
     {
@@ -146,7 +147,17 @@ const initialData = {
         discount: 20,
         used: true,
         landingId: 1,
+        clientEmail: "maria@example.com",
         redemptionDate: "2026-04-15T14:30:00.000Z"
+    },
+    {
+        id: 3,
+        code: "DECEMER2026",
+        discount: 15.50,
+        used: true,
+        landingId: 1,
+        clientEmail: "maria@example.com",
+        redemptionDate: "2026-04-16T14:30:00.000Z"
     },
   ]
 }

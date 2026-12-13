@@ -1,0 +1,24 @@
+meta {
+  name: Find Coupons by Client & Landing
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{host}}/api/coupons/find/?clientEmail=maria@example.com&landingId=1
+  body: none
+  auth: inherit
+}
+
+params:query {
+  clientEmail: maria@example.com
+  landingId: 1
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+}

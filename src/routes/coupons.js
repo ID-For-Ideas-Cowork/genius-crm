@@ -80,4 +80,75 @@ router.post('/', (req, res, next) => {
   }
 })
 
+/**
+ * @swagger
+ * /api/coupons/find:
+ *   get:
+ *     summary: Busca cupones para un Cliente y/o Landing
+ *     tags: [Coupons]
+ *     parameters:
+ *       - in: query
+ *         name: clientEmail
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: clientEmail (ej. "maria@example.com")
+ *       - in: query
+ *         name: landingId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: Landing (ej. 1)
+ *     responses:
+ *       201:
+ *         description: Cupon creado
+ *         content:
+ *            application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/Coupon'
+ */
+router.get('/find', (req, res, next) => {
+  try {
+    const coupons = couponService.findClientOrLanding(req.query.clientEmail, req.query.landingId)
+    res.json(coupons)
+  } catch (err) {
+    next(err)
+  }
+})
+
+/**
+ * @swagger
+ * /api/coupons/summary:
+ *   get:
+ *     summary: Resumen de cupones emitidos, canjeados y tasa de canje
+ *     tags: [Coupons]
+ *     responses:
+ *       200:
+ *         description: Resumen de cupones
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 issued:
+ *                   type: integer
+ *                   example: 3
+ *                 redeemed:
+ *                   type: integer
+ *                   example: 2
+ *                 redemptionRate:
+ *                   type: number
+ *                   description: Tasa de canje en porcentaje
+ *                   example: 66.67
+ */
+router.get('/summary', (req, res, next) => {
+  try {
+    res.json(couponService.getSummary())
+  } catch (err) {
+    next(err)
+  }
+})
+
 module.exports = router
