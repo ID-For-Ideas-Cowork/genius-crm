@@ -233,8 +233,8 @@ router.get('/:id/leads', (req, res, next) => {
  * @swagger
  * /api/landings/{id}/leads:
  *   post:
- *     summary: Registrar un lead en la landing
- *     description: Se usa para simular el envío del formulario de contacto de la landing.
+ *     summary: Registrar un lead en la landing y generar código de descuento único
+ *     description: Registra el lead, valida que el correo no esté duplicado para esa landing y devuelve un código de descuento aleatorio de 8 caracteres asociado al lead.
  *     tags: [Landings]
  *     parameters:
  *       - in: path
@@ -255,13 +255,25 @@ router.get('/:id/leads', (req, res, next) => {
  *             message: null
  *     responses:
  *       201:
- *         description: Lead registrado
+ *         description: Lead registrado con código de descuento único generado
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Lead'
+ *       400:
+ *         description: Datos inválidos o formato de correo electrónico incorrecto
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  *       404:
  *         description: Landing no encontrada
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       409:
+ *         description: Ya existe un código de descuento generado para este correo en esta landing
  *         content:
  *           application/json:
  *             schema:

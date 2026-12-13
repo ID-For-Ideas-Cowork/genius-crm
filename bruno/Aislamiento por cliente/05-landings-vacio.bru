@@ -1,0 +1,22 @@
+meta {
+  name: Landings - Cliente vacío
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{host}}/api/landings?client=
+  body: none
+  auth: none
+}
+
+params:query {
+  client: 
+}
+
+tests {
+  // Hoy falla: devuelve las landings de todos los clientes.
+  test("400 cuando el cliente está vacío", function() {
+    expect(res.getStatus()).to.equal(400);
+  });
+}

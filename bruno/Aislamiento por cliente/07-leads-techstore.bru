@@ -1,0 +1,23 @@
+meta {
+  name: Leads - TechStore
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{host}}/api/leads?client=TechStore
+  body: none
+  auth: none
+}
+
+params:query {
+  client: TechStore
+}
+
+tests {
+  // Para que el caso sea real, crear antes un lead en la landing 4 (Create Lead).
+  test("200 y solo leads de la landing de TechStore", function() {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().every(l => l.landingId === 4)).to.be.true;
+  });
+}

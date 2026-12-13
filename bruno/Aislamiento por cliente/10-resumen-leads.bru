@@ -1,0 +1,18 @@
+meta {
+  name: Resumen de leads
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{host}}/api/landings/summary
+  body: none
+  auth: none
+}
+
+tests {
+  // Hoy falla con 500: getLeadsSummary no está en el module.exports.
+  test("200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

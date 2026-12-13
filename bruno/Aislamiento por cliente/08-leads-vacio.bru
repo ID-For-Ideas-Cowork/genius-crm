@@ -1,0 +1,22 @@
+meta {
+  name: Leads - Cliente vacío
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{host}}/api/leads?client=
+  body: none
+  auth: none
+}
+
+params:query {
+  client: 
+}
+
+tests {
+  // Hoy falla: devuelve los leads de todos los clientes, con datos personales.
+  test("400 cuando el cliente está vacío", function() {
+    expect(res.getStatus()).to.equal(400);
+  });
+}

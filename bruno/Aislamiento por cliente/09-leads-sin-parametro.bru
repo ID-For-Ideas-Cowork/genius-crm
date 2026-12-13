@@ -1,0 +1,18 @@
+meta {
+  name: Leads - Sin parámetro
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{host}}/api/leads
+  body: none
+  auth: none
+}
+
+tests {
+  // Hoy falla: devuelve los leads de todos los clientes, con datos personales.
+  test("400 cuando falta el cliente", function() {
+    expect(res.getStatus()).to.equal(400);
+  });
+}

@@ -1,5 +1,7 @@
 const db = require('../data/db')
 const templateService = require('./templateService')
+const { generateUniqueDiscountCode } = require('../utils/discountCode')
+
 
 function getAllLandings(client) {
   let landings = db.landings
@@ -97,20 +99,64 @@ function getLeadsByClient(client) {
   return db.leads.filter(lead => clientLandingIds.has(lead.landingId))
 }
 
-function createLead(landingId, data) {
+function createLead(landingId, data = {}) {
   getLandingById(landingId)
+
+  const name = String(data.name || '').trim()
+  const normalizedEmail = String(data.email || '').trim().toLowerCase()
+
+  if (!name) {
+    const err = new Error('El nombre es obligatorio')
+    err.statusCode = 400
+    throw err
+  }
+
+  if (!normalizedEmail) {
+    const err = new Error('El correo electrónico es obligatorio')
+    err.statusCode = 400
+    throw err
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  if (!emailRegex.test(normalizedEmail)) {
+    const err = new Error('Formato de correo electrónico inválido')
+    err.statusCode = 400
+    throw err
+  }
+
+  const existingLeadForEmail = db.leads.find(
+    l =>
+      l.landingId === Number(landingId) &&
+      String(l.email || '').trim().toLowerCase() === normalizedEmail
+  )
+
+  if (existingLeadForEmail) {
+    const err = new Error('Ya se generó un código de descuento para este correo electrónico')
+    err.statusCode = 409
+    throw err
+  }
+
+  const existingCodes = new Set(
+    db.leads
+      .map(l => l.discountCode)
+      .filter(Boolean)
+  )
+
+  const discountCode = generateUniqueDiscountCode(existingCodes)
 
   const lead = {
     id: db.nextLeadId++,
     landingId: Number(landingId),
-    name: data.name,
-    email: data.email,
-    phone: data.phone || null,
-    message: data.message || null,
+    name,
+    email: normalizedEmail,
+    phone: data.phone ? String(data.phone).trim() : null,
+    message: data.message ? String(data.message).trim() : null,
+    discountCode,
     createdAt: new Date().toISOString()
   }
 
   db.leads.push(lead)
+  db.save()
   return lead
 }
 
