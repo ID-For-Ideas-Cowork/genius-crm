@@ -125,6 +125,24 @@ const db = {
       message: null,
       createdAt: '2026-04-12T08:30:00.000Z'
     }
+  ],
+  coupons: [
+    {
+        id: 1,
+        code: "HOTSALE2026",
+        discount: 20,
+        used: false,
+        landingId: 1,
+        redemptionDate: "2026-04-15T14:30:00.000Z"
+    },
+    {
+        id: 2,
+        code: "HOTSALE2027",
+        discount: 20,
+        used: true,
+        landingId: 1,
+        redemptionDate: "2026-04-15T14:30:00.000Z"
+    },
   ]
 }
 

@@ -4,6 +4,8 @@ const swaggerUi = require('swagger-ui-express')
 const templateRoutes = require('./routes/templates')
 const landingRoutes = require('./routes/landings')
 const leadRoutes = require('./routes/leads')
+const couponRoutes = require('./routes/coupons')
+
 const errorHandler = require('./middleware/errorHandler')
 
 
@@ -22,6 +24,7 @@ app.use(express.json())
 app.use('/api/templates', templateRoutes)
 app.use('/api/landings', landingRoutes)
 app.use('/api/leads', leadRoutes)
+app.use('/api/coupons', couponRoutes)
 
 const swaggerSpec = swaggerJsdoc({
   definition: {
@@ -88,6 +91,24 @@ const swaggerSpec = swaggerJsdoc({
             message: { type: 'string', nullable: true }
           }
         },
+        Coupon: {
+            type: 'object',
+            properties: {
+                id: { type: 'integer', example: 1 },
+                code: { type: 'string', example: 'SuenoSimple10' },
+                discount: { type: 'number', example: 10 },
+                used: { type: 'boolean', example: false },
+                landingId: { type: 'integer', example: 1 },
+                createdAt: { type: 'string', format: 'date-time' }
+            }
+        },
+        RedeemCouponRequest: {
+            type: 'object',
+            required: ['code'],
+            properties: {
+                code: { type: 'string', example: 'HOTSALE2026' },
+            }
+        },
         Error: {
           type: 'object',
           properties: {
@@ -105,6 +126,7 @@ app.get('/openapi.json', (req, res) => res.json(swaggerSpec))
 
 app.use('/api/templates', templateRoutes)
 app.use('/api/landings', landingRoutes)
+app.use('/api/coupons', couponRoutes)
 
 app.use(errorHandler)
 
