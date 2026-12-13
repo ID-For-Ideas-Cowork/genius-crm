@@ -1,0 +1,25 @@
+meta {
+  name: Use a Coupon
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{host}}/api/coupons
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "code": "HOTSALE2026"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+}

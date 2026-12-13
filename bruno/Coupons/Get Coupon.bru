@@ -1,0 +1,23 @@
+meta {
+  name: Get Coupon
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{host}}/api/coupons/?code=HOTSALE2026
+  body: none
+  auth: inherit
+}
+
+params:query {
+  code: HOTSALE2026
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+}
