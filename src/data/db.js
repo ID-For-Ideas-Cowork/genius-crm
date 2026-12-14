@@ -6,6 +6,7 @@ const STORAGE_PATH = path.join(__dirname, 'storage.json')
 const initialData = {
   nextLandingId: 7,
   nextLeadId: 4,
+  nextCouponId: 4,
   landings: [
     {
       id: 1,
@@ -135,30 +136,36 @@ const initialData = {
     {
         id: 1,
         code: "HOTSALE2026",
-        discount: 20,
+        discount: 10,
         used: false,
-        landingId: 1,
+        landingId: null,
         clientEmail: null,
-        redemptionDate: "2026-04-15T14:30:00.000Z"
+        clientPhone: null,
+        redemptionDate: "2026-04-15T14:30:00.000Z",
+        redemptionIp: null
     },
     {
         id: 2,
-        code: "HOTSALE2027",
-        discount: 20,
+        code: "HOTSALE1134567890",
+        discount: 10,
         used: true,
         landingId: 1,
         clientEmail: "maria@example.com",
-        redemptionDate: "2026-04-15T14:30:00.000Z"
+        clientPhone: "1134567890",
+        redemptionDate: "2026-04-15T14:30:00.000Z",
+        redemptionIp: "192.168.1.1"
     },
     {
         id: 3,
-        code: "DECEMER2026",
-        discount: 15.50,
+        code: "DECEMER1134567891",
+        discount: 10,
         used: true,
         landingId: 1,
-        clientEmail: "maria@example.com",
-        redemptionDate: "2026-04-16T14:30:00.000Z"
-    },
+        clientEmail: "juan@example.com",
+        clientPhone: "1134567891",
+        redemptionDate: "2026-04-16T14:30:00.000Z",
+        redemptionIp: "192.168.1.2"
+    }
   ]
 }
 
