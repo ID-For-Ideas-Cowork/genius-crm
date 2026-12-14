@@ -73,7 +73,9 @@ router.get('/', (req, res, next) => {
  */
 router.post('/', (req, res, next) => {
   try {
-    const coupon = couponService.usedCupon(req.body)
+    // Obtener IP del Request
+    const ip = req.headers['x-forwarded-for'] || req.connection.remoteAddress
+    const coupon = couponService.usedCupon(req.body, ip)
     res.status(201).json(coupon)
   } catch (err) {
     next(err)
@@ -132,7 +134,7 @@ router.get('/find', (req, res, next) => {
  *             schema:
  *               type: object
  *               properties:
- *                 issued:
+ *                 total:
  *                   type: integer
  *                   example: 3
  *                 redeemed:
@@ -145,7 +147,7 @@ router.get('/find', (req, res, next) => {
  */
 router.get('/summary', (req, res, next) => {
   try {
-    res.json(couponService.getSummary())
+    res.json(couponService.getSummary(req.query.clientEmail, req.query.landingId ?? null))
   } catch (err) {
     next(err)
   }

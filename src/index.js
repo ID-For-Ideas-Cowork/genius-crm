@@ -100,15 +100,20 @@ const swaggerSpec = swaggerJsdoc({
                 discount: { type: 'number', example: 10 },
                 used: { type: 'boolean', example: false },
                 landingId: { type: 'integer', example: 1 },
+                clientPhone: { type: 'string', format: 'phone', example: '12345678' },
                 clientEmail: { type: 'string', format: 'email', example: 'maria@gmail.com' },
-                redemptionDate: { type: 'string', format: 'date-time' }
+                redemptionDate: { type: 'string', format: 'date-time' },
+                redemptionIp: { type: 'string', format: 'ipv4', example: '192.168.1.1' }
             }
         },
         RedeemCouponRequest: {
             type: 'object',
             required: ['code'],
             properties: {
-                code: { type: 'string', example: 'HOTSALE2026' },
+                landingId: { type: 'integer', example: 1, nullable: false },
+                code: { type: 'string', example: 'HOTSALE2026', nullable: false },
+                phone: { type: 'string', example: '1134567890', nullable: false },
+                email: { type: 'string', format: 'email', example: 'maria@example.com', nullable: false }
             }
         },
         Error: {
