@@ -14,8 +14,8 @@ function getByCode(code) {
       throw err
     }
 
-    if(coupon.used === false) {
-        return coupon;
+    if (coupon.used === false) {
+      return coupon;
     }
 
     const err = new Error(`Coupon already used: ${code}`)
