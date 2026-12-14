@@ -5,14 +5,13 @@ meta {
 }
 
 get {
-  url: {{host}}/api/coupons/find/?clientEmail=maria@example.com&landingId=1
+  url: {{host}}/api/coupons/find/?clientEmail=maria@example.com
   body: none
   auth: inherit
 }
 
 params:query {
   clientEmail: maria@example.com
-  landingId: 1
 }
 
 settings {
