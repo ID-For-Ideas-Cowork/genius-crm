@@ -1,6 +1,12 @@
-const db = {
-  nextLandingId: 5,
+const fs = require('fs')
+const path = require('path')
+
+const STORAGE_PATH = path.join(__dirname, 'storage.json')
+
+const initialData = {
+  nextLandingId: 7,
   nextLeadId: 4,
+  nextCouponId: 4,
   landings: [
     {
       id: 1,
@@ -63,6 +69,38 @@ const db = {
         heroImageUrl: 'https://via.placeholder.com/1200x400'
       },
       createdAt: '2026-04-12T11:00:00.000Z'
+    },
+    {
+      id: 5,
+      templateId: 1,
+      name: 'Día de la Madre - Promo Especial',
+      client: 'SuenoSimple',
+      status: 'active',
+      fields: {
+        title: 'Día de la Madre — Promo Especial',
+        subtitle: 'Campaña estacional en colchones y sommiers',
+        ctaText: 'Ver promoción',
+        ctaUrl: 'http://127.0.0.1:5500/suenosimple/dia-de-la-madre.html',
+        eventDate: '2026-11-20',
+        heroImageUrl: 'https://via.placeholder.com/1200x400'
+      },
+      createdAt: '2026-11-20T10:00:00.000Z'
+    },
+    {
+      id: 6,
+      templateId: 1,
+      name: 'Mundial 2026 - Match Sale',
+      client: 'SuenoSimple',
+      status: 'active',
+      fields: {
+        title: 'Mundial 2026 — Match Sale',
+        subtitle: 'Campaña estacional y captación',
+        ctaText: 'Participar ahora',
+        ctaUrl: 'http://127.0.0.1:5500/suenosimple/mundial-2026/index.html',
+        eventDate: '2026-11-22',
+        heroImageUrl: 'https://via.placeholder.com/1200x400'
+      },
+      createdAt: '2026-11-22T10:00:00.000Z'
     }
   ],
   leads: [
@@ -93,7 +131,66 @@ const db = {
       message: null,
       createdAt: '2026-04-12T08:30:00.000Z'
     }
+  ],
+  coupons: [
+    {
+        id: 1,
+        code: "HOTSALE2026",
+        discount: 10,
+        used: false,
+        landingId: null,
+        clientEmail: null,
+        clientPhone: null,
+        redemptionDate: "2026-04-15T14:30:00.000Z",
+        redemptionIp: null
+    },
+    {
+        id: 2,
+        code: "HOTSALE1134567890",
+        discount: 10,
+        used: true,
+        landingId: 1,
+        clientEmail: "maria@example.com",
+        clientPhone: "1134567890",
+        redemptionDate: "2026-04-15T14:30:00.000Z",
+        redemptionIp: "192.168.1.1"
+    },
+    {
+        id: 3,
+        code: "DECEMER1134567891",
+        discount: 10,
+        used: true,
+        landingId: 1,
+        clientEmail: "juan@example.com",
+        clientPhone: "1134567891",
+        redemptionDate: "2026-04-16T14:30:00.000Z",
+        redemptionIp: "192.168.1.2"
+    }
   ]
+}
+
+function loadDb() {
+  try {
+    if (fs.existsSync(STORAGE_PATH)) {
+      const raw = fs.readFileSync(STORAGE_PATH, 'utf-8').trim()
+      if (raw) {
+        return JSON.parse(raw)
+      }
+    }
+  } catch (err) {
+    console.warn('storage.json inválido o vacío, regenerando desde initialData...')
+  }
+
+  const seeded = JSON.parse(JSON.stringify(initialData))
+  fs.writeFileSync(STORAGE_PATH, JSON.stringify(seeded, null, 2), 'utf-8')
+  return seeded
+}
+
+const db = loadDb()
+
+db.save = function () {
+  const { save, ...serializable } = db
+  fs.writeFileSync(STORAGE_PATH, JSON.stringify(serializable, null, 2), 'utf-8')
 }
 
 module.exports = db

@@ -1,0 +1,27 @@
+meta {
+  name: Create Landing
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{host}}/api/landings
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "templateId": {{templateId}},
+    "name": "Cyber Monday SuenoSimple",
+    "client": "SuenoSimple",
+    "fields": {
+      "title": "Cyber Monday ofertas de sueño",
+      "subtitle": "Hasta 50% off en colchones",
+      "ctaText": "Ver ofertas",
+      "ctaUrl": "https://suenosimple.com/cyber-monday",
+      "eventDate": "2026-11-30",
+      "heroImageUrl": "https://via.placeholder.com/1200x400"
+    }
+  }
+}

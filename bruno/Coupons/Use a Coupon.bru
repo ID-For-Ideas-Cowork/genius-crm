@@ -1,0 +1,28 @@
+meta {
+  name: Use a Coupon
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{host}}/api/coupons
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "landingId": 1,
+    "code": "HOTSALE",
+    "phone": "12345678",
+    "email": "maria@example.com"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+}

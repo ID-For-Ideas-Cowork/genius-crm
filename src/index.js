@@ -3,10 +3,28 @@ const swaggerJsdoc = require('swagger-jsdoc')
 const swaggerUi = require('swagger-ui-express')
 const templateRoutes = require('./routes/templates')
 const landingRoutes = require('./routes/landings')
+const leadRoutes = require('./routes/leads')
+const couponRoutes = require('./routes/coupons')
+
 const errorHandler = require('./middleware/errorHandler')
 
+
 const app = express()
+
+// Permite que las landings estáticas consuman la API desde otro origen (file:// o localhost).
+app.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*')
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS')
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept')
+  if (req.method === 'OPTIONS') return res.sendStatus(204)
+  next()
+})
+
 app.use(express.json())
+app.use('/api/templates', templateRoutes)
+app.use('/api/landings', landingRoutes)
+app.use('/api/leads', leadRoutes)
+app.use('/api/coupons', couponRoutes)
 
 const swaggerSpec = swaggerJsdoc({
   definition: {
@@ -60,6 +78,7 @@ const swaggerSpec = swaggerJsdoc({
             email: { type: 'string', format: 'email', example: 'maria@gmail.com' },
             phone: { type: 'string', example: '1134567890' },
             message: { type: 'string', nullable: true },
+            discountCode: { type: 'string', example: 'K7M9P2X4' },
             createdAt: { type: 'string', format: 'date-time' }
           }
         },
@@ -72,6 +91,30 @@ const swaggerSpec = swaggerJsdoc({
             phone: { type: 'string', example: '1134567890', nullable: true },
             message: { type: 'string', nullable: true }
           }
+        },
+        Coupon: {
+            type: 'object',
+            properties: {
+                id: { type: 'integer', example: 1 },
+                code: { type: 'string', example: 'SuenoSimple10' },
+                discount: { type: 'number', example: 10 },
+                used: { type: 'boolean', example: false },
+                landingId: { type: 'integer', example: 1 },
+                clientPhone: { type: 'string', format: 'phone', example: '12345678' },
+                clientEmail: { type: 'string', format: 'email', example: 'maria@gmail.com' },
+                redemptionDate: { type: 'string', format: 'date-time' },
+                redemptionIp: { type: 'string', format: 'ipv4', example: '192.168.1.1' }
+            }
+        },
+        RedeemCouponRequest: {
+            type: 'object',
+            required: ['code'],
+            properties: {
+                landingId: { type: 'integer', example: 1, nullable: false },
+                code: { type: 'string', example: 'HOTSALE2026', nullable: false },
+                phone: { type: 'string', example: '1134567890', nullable: false },
+                email: { type: 'string', format: 'email', example: 'maria@example.com', nullable: false }
+            }
         },
         Error: {
           type: 'object',
@@ -90,6 +133,7 @@ app.get('/openapi.json', (req, res) => res.json(swaggerSpec))
 
 app.use('/api/templates', templateRoutes)
 app.use('/api/landings', landingRoutes)
+app.use('/api/coupons', couponRoutes)
 
 app.use(errorHandler)
 
