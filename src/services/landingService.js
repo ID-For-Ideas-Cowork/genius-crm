@@ -2,7 +2,6 @@ const db = require('../data/db')
 const templateService = require('./templateService')
 const { generateUniqueDiscountCode } = require('../utils/discountCode')
 
-
 function getAllLandings(client) {
   let landings = db.landings
 
@@ -52,6 +51,7 @@ function createLanding(data) {
   }
 
   db.landings.push(landing)
+  db.save()
   return landing
 }
 
@@ -152,6 +152,7 @@ function createLead(landingId, data = {}) {
     phone: data.phone ? String(data.phone).trim() : null,
     message: data.message ? String(data.message).trim() : null,
     discountCode,
+    redeemedAt: null,
     createdAt: new Date().toISOString()
   }
 
@@ -162,6 +163,7 @@ function createLead(landingId, data = {}) {
 
 module.exports = {
   getAllLandings,
+  getLeadsSummary,
   getLandingById,
   createLanding,
   getLandingPreview,

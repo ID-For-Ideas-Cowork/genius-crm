@@ -1,119 +1,103 @@
 const db = require('../data/db')
 
+function formatCoupon(lead) {
+  const landing = db.landings.find(l => l.id === lead.landingId)
+  const isRedeemed = Boolean(lead.redeemedAt)
+
+  return {
+    code: lead.discountCode,
+    status: isRedeemed ? 'canjeado' : 'disponible',
+    used: isRedeemed,
+    discount: 10,
+    landingId: lead.landingId,
+    client: landing ? landing.client : null,
+    leadId: lead.id,
+    leadEmail: lead.email,
+    issuedAt: lead.createdAt,
+    redeemedAt: lead.redeemedAt || null
+  }
+}
+
 function getByCode(code) {
-  let coupon = null;
+  if (!code || String(code).trim() === '') {
+    const err = new Error('El código es obligatorio')
+    err.statusCode = 400
+    throw err
+  }
 
-  if (code && code.trim() !== '') {
-    const normalizedCode = code.trim().toLowerCase()
+  const normalizedCode = String(code).trim().toUpperCase()
+  const lead = db.leads.find(
+    l => l.discountCode && l.discountCode.toUpperCase() === normalizedCode
+  )
 
-    coupon = db.coupons.find(c => c.code && c.code.toLowerCase() === normalizedCode);
+  if (!lead) {
+    const err = new Error(`Código no encontrado: ${code}`)
+    err.statusCode = 404
+    throw err
+  }
 
-    if (!coupon) {
-      const err = new Error(`Coupon not found: ${code}`)
-      err.statusCode = 404
-      throw err
-    }
+  return formatCoupon(lead)
+}
 
-    if (coupon.used === false) {
-      return coupon;
-    }
+function redeemCoupon(code) {
+  if (!code || String(code).trim() === '') {
+    const err = new Error('El código es obligatorio')
+    err.statusCode = 400
+    throw err
+  }
 
-    const err = new Error(`Coupon already used: ${code}`)
+  const normalizedCode = String(code).trim().toUpperCase()
+  const lead = db.leads.find(
+    l => l.discountCode && l.discountCode.toUpperCase() === normalizedCode
+  )
+
+  if (!lead) {
+    const err = new Error(`Código no encontrado: ${code}`)
+    err.statusCode = 404
+    throw err
+  }
+
+  if (lead.redeemedAt) {
+    const err = new Error(`El código ${normalizedCode} ya fue canjeado el ${lead.redeemedAt}`)
     err.statusCode = 409
     throw err
   }
+
+  lead.redeemedAt = new Date().toISOString()
+  db.save()
+
+  return formatCoupon(lead)
 }
 
-function findByEmail(email) {
-  if (email) {
-    const normalizedEmail = email.trim().toLowerCase()
-
-    const couponExists = db.coupons.find(coupon => coupon.clientEmail === normalizedEmail);
-
-    if (couponExists) {
-      const err = new Error(`Coupon used for email: ${email}`)
-      err.statusCode = 409
-      throw err
-    }
-  }
-}
-
-function findByPhone(phone) {
-  if (phone) {
-    const normalizedPhone = phone.trim()
-
-    const couponExists = db.coupons.find(coupon => coupon.clientPhone === normalizedPhone);
-
-    if (couponExists) {
-      const err = new Error(`Coupon used for phone: ${phone}`)
-      err.statusCode = 409
-      throw err
-    }
-  }
-}
-
-function usedCupon(data, ip) {
-  findByEmail(data.email);
-  findByPhone(data.phone);
-
-  const coupon = {
-    id: db.nextCouponId++,
-    code: data.code + data.phone,
-    discount: 10,
-    used: true,
-    landingId: data.landingId,
-    clientEmail: data.email,
-    clientPhone: data.phone,
-    redemptionDate: new Date().toISOString(),
-    redemptionIp: ip
-  };
-
-  db.coupons.push(coupon);
-
-  db.save();
-
-  return coupon;
-}
-
-function findClientOrLanding(clientEmail, landingId) {
-  let coupons = db.coupons
-
-  if (clientEmail) {
-    const normalizedClientEmail = clientEmail.trim().toLowerCase()
-
-    coupons = coupons.filter(
-      coupon =>
-        coupon.clientEmail &&
-        coupon.clientEmail.toLowerCase() === normalizedClientEmail
-    )
+function getSummary(client, landingId) {
+  if (!client || String(client).trim() === '') {
+    const err = new Error('El parámetro "client" es obligatorio')
+    err.statusCode = 400
+    throw err
   }
 
-  return coupons
-}
+  const normalizedClient = String(client).trim().toLowerCase()
+  const clientLandings = db.landings.filter(
+    l => l.client && l.client.toLowerCase() === normalizedClient
+  )
+  const clientLandingIds = new Set(clientLandings.map(l => l.id))
 
-function getSummary(clientEmail, landingId) {
-  let coupons = db.coupons
+  let issuedLeads = db.leads.filter(
+    l => l.discountCode && clientLandingIds.has(l.landingId)
+  )
 
-  if (clientEmail) {
-    const normalizedClientEmail = clientEmail.trim().toLowerCase()
-
-    coupons = coupons.filter(
-      coupon =>
-        coupon.clientEmail &&
-        coupon.clientEmail.toLowerCase() === normalizedClientEmail
-    )
+  if (landingId !== null && landingId !== undefined && String(landingId).trim() !== '') {
+    const parsedLandingId = Number(landingId)
+    issuedLeads = issuedLeads.filter(l => l.landingId === parsedLandingId)
   }
 
-  if (landingId !== null) {
-    const normalizedLandingId = Number(landingId)
-    coupons = coupons.filter(coupon => coupon.landingId === normalizedLandingId)
-  }
-
-  const total = coupons.length
-  const redeemed = coupons.filter(coupon => coupon.used === true).length
+  const total = issuedLeads.length
+  const redeemed = issuedLeads.filter(l => Boolean(l.redeemedAt)).length
   const redemptionRate = total === 0 ? 0 : Number(((redeemed / total) * 100).toFixed(2))
 
   return {
+    client: String(client).trim(),
+    landingId: landingId ? Number(landingId) : null,
     total,
     redeemed,
     redemptionRate
@@ -122,7 +106,6 @@ function getSummary(clientEmail, landingId) {
 
 module.exports = {
   getByCode,
-  usedCupon,
-  findClientOrLanding,
+  redeemCoupon,
   getSummary
 }
